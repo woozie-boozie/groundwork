@@ -65,12 +65,12 @@ function safeJson(text: string): { components: string[]; snippet: string; notes:
 function fallback(prompt: string) {
   const p = prompt.toLowerCase();
   const picks = COMPONENTS.filter((c) => {
-    const hay = `${c.name} ${c.summary} ${c.slug}`.toLowerCase();
-    if (hay.split(/\W+/).some((w) => w && p.includes(w))) return true;
-    if ((c.slug === "button" && /(submit|save|action|cta|continue|sign|button)/.test(p))) return true;
-    if ((c.slug === "input" && /(email|field|form|input|search|password|name)/.test(p))) return true;
-    if ((c.slug === "alert" && /(error|warning|message|notice|success|alert)/.test(p))) return true;
-    if ((c.slug === "badge" && /(status|label|tag|badge|new|live)/.test(p))) return true;
+    if (p.includes(c.name.toLowerCase()) || p.includes(c.slug)) return true;
+    if (c.slug === "button" && /\b(submit|save|action|cta|continue|sign|button|primary)\b/.test(p)) return true;
+    if (c.slug === "input" && /\b(email|field|form|input|search|password|name|sign)\b/.test(p)) return true;
+    if (c.slug === "alert" && /\b(error|warning|message|notice|success|alert|banner)\b/.test(p)) return true;
+    if (c.slug === "badge" && /\b(status|label|tag|badge|new|live|pill)\b/.test(p)) return true;
+    if (c.slug === "card" && /\b(card|panel|container|group|section|tile)\b/.test(p)) return true;
     return false;
   });
   const chosen = picks.length ? picks : COMPONENTS.filter((c) => ["card", "button"].includes(c.slug));
