@@ -69,7 +69,7 @@ export const COMPONENTS: ComponentDef[] = [
     a11y: ["Always has an associated <label>", "Focus ring meets 3:1 against adjacent colours", "Placeholder is not the label"],
     variants: [{ name: "default", className: "gw-input", fg: "#0f172a", bg: "#ffffff" }],
     adoption: 0.74,
-    usage: `<label>Email<input class="gw-input" placeholder="you@example.com" /></label>`,
+    usage: `<label class="gw-field">Email<input class="gw-input" placeholder="you@example.com" /></label>`,
   },
   {
     name: "Alert",

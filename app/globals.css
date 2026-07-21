@@ -110,6 +110,8 @@ body {
 .gw-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 .gw-input::placeholder { color: var(--fg-muted); }
 
+.gw-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
 .gw-alert {
   display: flex; gap: 10px; padding: 12px 14px;
   border-radius: var(--radius-md); border: 1px solid; font-size: 14px;

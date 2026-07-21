@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { COMPONENTS } from "@/lib/components";
 import { buildManifest } from "@/lib/manifest";
+import { underLimit, clientIp } from "@/lib/ratelimit";
 
 // POST /api/compose  { prompt } — an assistant that turns a plain-English UI
 // need into a recommendation built ONLY from the system's components and
@@ -16,8 +17,10 @@ export async function POST(req: Request) {
   const prompt = (body.prompt ?? "").trim();
   if (!prompt) return NextResponse.json({ error: "missing_field", field: "prompt" }, { status: 400 });
 
+  // No key, or over the per-client rate limit → deterministic fallback.
+  // (Protects the paid path on a public, unauthenticated endpoint.)
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) {
+  if (!key || !underLimit(clientIp(req))) {
     return NextResponse.json({ ...fallback(prompt), source: "fallback" });
   }
 
@@ -74,10 +77,12 @@ function fallback(prompt: string) {
     return false;
   });
   const chosen = picks.length ? picks : COMPONENTS.filter((c) => ["card", "button"].includes(c.slug));
-  const inner = chosen.map((c) => "  " + c.usage).join("\n");
+  // lay it out as a tidy vertical stack, with actions (buttons) last
+  const ordered = [...chosen].sort((a, b) => (a.slug === "button" ? 1 : 0) - (b.slug === "button" ? 1 : 0));
+  const inner = ordered.map((c) => "  " + c.usage).join("\n");
   return {
     components: chosen.map((c) => c.name),
-    snippet: `<div class="gw-card" style="padding: var(--space-4)">\n${inner}\n</div>`,
+    snippet: `<div class="gw-card" style="display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4)">\n${inner}\n</div>`,
     notes: `Composed from ${chosen.length} in-system component${chosen.length > 1 ? "s" : ""} using tokens only. (Set ANTHROPIC_API_KEY for a tailored composition.)`,
   };
 }
